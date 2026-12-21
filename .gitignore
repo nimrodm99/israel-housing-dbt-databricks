@@ -25,6 +25,7 @@ __pycache__/
 # Raw / local data downloads (never commit real bulk datasets; only explicit small samples in data/sample/)
 data/raw/
 data/staging/
+*.gz
 *.parquet
 *.zip
 *.sqlite

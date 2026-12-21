@@ -1,0 +1,82 @@
+version: 2
+
+sources:
+  - name: girsaot_laam
+    description: >
+      Immutable Bronze landing layer loaded from Adv. Guy Zomer's open civic archive
+      "Girsaot La'Am" (גרסאות לעם — https://www.over.org.il), dataset `nadlan_gov_full`
+      (UUID: `b9b9af70-aa1b-4e2f-9d42-76c687ddf223`). Originating records are statutory
+      real estate transactions reported to the Israel Tax Authority (Land Taxation /
+      nadlan.gov.il) prior to systematic bulk-access restrictions.
+    database: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+    schema: "{{ env_var('DATABRICKS_SCHEMA', 'israel_housing_dev') }}"
+    config:
+      meta:
+        archive_provider: "Adv. Guy Zomer — Girsaot La'Am (over.org.il)"
+        original_authority: "Israel Tax Authority — Land Taxation (רשות המסים — מיסוי מקרקעין)"
+        dataset_id: "b9b9af70-aa1b-4e2f-9d42-76c687ddf223"
+        ingestion_pattern: "External Python download -> Unity Catalog Volume (.csv.gz) -> Bronze Delta"
+        is_historical_snapshot: true
+    tables:
+      - name: bronze_property_transactions
+        description: >
+          Raw immutable landing table of ~1.33M Israeli real estate transactions.
+          All 39 source attributes are stored as raw STRING columns alongside 5 batch
+          provenance columns (`_ingested_at`, `_source_file`, `_file_sha256`, `_batch_id`,
+          `_source_name`). Reloading the same file SHA-256 is strictly idempotent.
+
+          Freshness note: Because the upstream source is an archived historical snapshot
+          rather than a live streaming feed from the Tax Authority, `dbt source freshness`
+          evaluates pipeline load recency (`_ingested_at`) rather than `deal_date`.
+        config:
+          loaded_at_field: _ingested_at
+          freshness:
+            warn_after: {count: 30, period: day}
+            error_after: {count: 90, period: day}
+        columns:
+          - name: row_id
+            description: "Row sequence identifier in the over.org.il nadlan_gov_full snapshot."
+          - name: settlement_code
+            description: "CBS / Ministry of Interior locality code (סמל יישוב), e.g., '5000' for Tel Aviv-Yafo."
+          - name: locality
+            description: "Raw Hebrew locality name as reported in nadlan.gov.il."
+          - name: neighborhood_name
+            description: "Raw Hebrew neighborhood name associated with the parcel/address."
+          - name: address
+            description: "Raw Hebrew street name and house number."
+          - name: gush
+            description: "Cadastral block number (גוש)."
+          - name: chelka
+            description: "Cadastral parcel number (חלקה)."
+          - name: parcel_num
+            description: "Full parcel/sub-parcel composite identifier (גוש-חלקה-תת חלקה)."
+          - name: deal_date
+            description: "Transaction contract date (ISO YYYY-MM-DD in raw CSV)."
+          - name: deal_amount
+            description: "Reported transaction amount in current NIS (₪)."
+          - name: deal_nature
+            description: "Raw Hebrew property / transaction nature (מהות העסקה / סוג נכס)."
+          - name: room_num
+            description: "Reported number of rooms."
+          - name: asset_area
+            description: "Reported net property area in square meters (שטח נכס במ״ר)."
+          - name: floor
+            description: "Raw floor description (often Hebrew ordinal words such as 'שלישית', 'קרקע', or integers)."
+          - name: building_floors
+            description: "Total floors in the building."
+          - name: year_built
+            description: "Reported year of construction."
+          - name: hok_hamecher
+            description: "Sale Law (חוק המכר) indicator ('1' = new developer sale, '0' = second-hand / other)."
+          - name: _rescued_data
+            description: "Null when CSV row matched expected 39-column schema cleanly."
+          - name: _ingested_at
+            description: "UTC timestamp when the batch was ingested into Bronze Delta."
+          - name: _source_file
+            description: "Staged .csv.gz filename in the Unity Catalog Volume."
+          - name: _file_sha256
+            description: "SHA-256 hash of the uncompressed source CSV used to enforce idempotent loads."
+          - name: _batch_id
+            description: "UUID identifying the ingestion run."
+          - name: _source_name
+            description: "Composite provenance tag (archive, dataset, version, snapshot date)."
