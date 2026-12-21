@@ -1,0 +1,38 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+profiles.yml
+*.pem
+*.key
+credentials.json
+user_config.json
+
+# dbt artifacts
+target/
+dbt_packages/
+logs/
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Raw / local data downloads (never commit real bulk datasets; only explicit small samples in data/sample/)
+data/raw/
+data/staging/
+*.parquet
+*.zip
+*.sqlite
+*.db
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

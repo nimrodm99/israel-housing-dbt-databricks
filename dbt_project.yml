@@ -1,0 +1,28 @@
+name: 'israel_housing'
+version: '0.1.0'
+config-version: 2
+
+profile: 'israel_housing'
+
+model-paths: ["models"]
+analysis-paths: ["sql"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  israel_housing:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      core:
+        +materialized: table
+      analytics:
+        +materialized: table

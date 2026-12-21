@@ -1,0 +1,21 @@
+# Uses environment variables from .env (loaded locally or in CI for parse/compile)
+# Never hardcode tokens or hostnames in this file.
+israel_housing:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+      schema: "{{ env_var('DATABRICKS_SCHEMA', 'israel_housing_dev') }}"
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 2
+    ci:
+      type: databricks
+      catalog: workspace
+      schema: israel_housing_ci
+      host: dummy.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/0000000000000000
+      token: dapi00000000000000000000000000000000
+      threads: 2

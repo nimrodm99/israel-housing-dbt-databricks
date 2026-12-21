@@ -1,0 +1,10 @@
+# Core transformation & Databricks connectivity (verified compatible with Python 3.12 - 3.14)
+dbt-core>=1.12.0,<2.0.0
+dbt-databricks>=1.13.0,<2.0.0
+databricks-sdk>=0.68.0
+python-dotenv>=1.0.1
+
+# Quality & CI
+pytest>=8.0.0
+sqlfluff>=3.2.0
+sqlfluff-templater-dbt>=3.2.0
