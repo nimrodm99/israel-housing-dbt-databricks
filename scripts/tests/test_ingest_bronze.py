@@ -1,22 +1,26 @@
-"""Unit tests for Bronze ingestion validation and idempotency helpers."""
+"""Unit tests for Bronze ingestion validation and multi-file idempotency helpers."""
 
 from __future__ import annotations
 
 import csv
+import gzip
 from pathlib import Path
 
 import pytest
 
 from scripts.ingest_bronze import (
     EXPECTED_RAW_COLUMNS,
+    TAXES_FULL_COLUMNS,
     assert_safe_identifier,
     inspect_hash_and_compress,
+    inspect_hash_and_compress_multi,
 )
 
 
 def test_assert_safe_identifier_accepts_valid_names() -> None:
     assert assert_safe_identifier("workspace", "catalog") == "workspace"
     assert assert_safe_identifier("israel_housing_dev", "schema") == "israel_housing_dev"
+    assert assert_safe_identifier("bronze_taxes_transactions", "table") == "bronze_taxes_transactions"
     assert assert_safe_identifier("_ingested_at", "column") == "_ingested_at"
 
 
@@ -45,3 +49,26 @@ def test_inspect_hash_and_compress_deterministic_sha256(tmp_path: Path) -> None:
     assert cols2 == EXPECTED_RAW_COLUMNS
     assert gz_csv.exists() and gz_csv.stat().st_size > 0
     assert sample_csv.exists()
+
+
+def test_inspect_hash_and_compress_multi_strips_duplicate_headers(tmp_path: Path) -> None:
+    part1 = tmp_path / "000_part1.csv"
+    part2 = tmp_path / "001_part2.csv"
+    gz_csv = tmp_path / "combined.csv.gz"
+    sample_csv = tmp_path / "sample_taxes.csv"
+
+    for p, city in [(part1, "תל אביב"), (part2, "ירושלים")]:
+        with open(p, "w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(TAXES_FULL_COLUMNS)
+            writer.writerow(["5000", city, "100", "1", "001", "15/05/2024", "2500000", "2500000", "דירה", "1.000", "2010", "90", "4", "2026-07-05"])
+
+    sha1, _ = inspect_hash_and_compress_multi([part1, part2], gz_csv, sample_csv, TAXES_FULL_COLUMNS, label="taxes_full")
+    sha2, _ = inspect_hash_and_compress_multi([part1, part2], gz_csv, sample_csv, TAXES_FULL_COLUMNS, label="taxes_full")
+
+    assert sha1 == sha2
+    with gzip.open(gz_csv, "rt", encoding="utf-8", newline="") as f_gz:
+        rows = list(csv.reader(f_gz))
+    # Exactly 1 header row + 2 data rows across the 2 partitions
+    assert len(rows) == 3
+    assert rows[0] == TAXES_FULL_COLUMNS

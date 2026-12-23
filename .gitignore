@@ -3,6 +3,7 @@
 .env.local
 .env.*.local
 profiles.yml
+.user.yml
 *.pem
 *.key
 credentials.json

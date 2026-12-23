@@ -34,8 +34,8 @@ flowchart LR
 
     subgraph Databricks["Databricks Free Edition (Unity Catalog: workspace)"]
         VOL["UC Volume<br/>/Volumes/workspace/.../raw_landing"]
-        BRZ["Bronze (Delta Table)<br/>raw_property_transactions<br/>+ _ingested_at, _source_file, _batch_id"]
-        SLV["Silver (dbt Staging & Intermediate)<br/>Type casting, Hebrew text normalization,<br/>deduplication, outlier flagging"]
+        BRZ["Bronze (2 Immutable Delta Tables)<br/>bronze_taxes_transactions (3.22M rows)<br/>bronze_property_transactions (1.33M rows)"]
+        SLV["Silver (dbt Staging & Intermediate)<br/>Parcel->Neighborhood enrichment, Hebrew norm,<br/>deduplication, portion & outlier flagging"]
         GLD["Gold Core (Star Schema + SCD2)<br/>fct_property_transactions (incremental merge)<br/>dim_city, dim_date, dim_property, snapshots"]
         MRT["Analytics Marts<br/>mart_city_monthly_prices<br/>mart_neighborhood_prices<br/>mart_rooms_price_trends"]
         SQL["Databricks SQL Dashboard<br/>(2X-Small Serverless Warehouse)"]
@@ -65,10 +65,14 @@ flowchart LR
 2. **Systematic Download Blocked at the Source:** The Israel Tax Authority restricted open bulk access to its transaction portals (`nadlan.taxes.gov.il` / `nadlan.gov.il`), enforcing per-query result caps, authentication/identification gates, and anti-scraping controls.
 3. **Ethical & Engineering Boundary:** This project **never** scrapes government portals or attempts to bypass access controls. Instead, it consumes the static public CSV snapshots preserved by `over.org.il`.
 
-### Datasets Available in `over.org.il`
-`over.org.il` hosts two complementary transaction snapshots on public object storage:
-1. **`nadlan_gov_full`** (`dataset_id: b9b9af70-aa1b-4e2f-9d42-76c687ddf223`, ~1.33M rows, single ~367 MB UTF-8 CSV, updated Dec 2026): Contains full property-level enrichment including **neighborhood (`neighborhood_name`)**, **street address (`address`)**, **floor (`floor`)**, **net apartment area (`asset_area`)**, **rooms (`room_num`)**, **year built (`year_built`)**, **Sale Law / new-build indicator (`hok_hamecher`)**, and parcel coordinates.
-2. **`taxes_nadlan_full`** (`dataset_id: fd06f5ae-8a4f-4120-b275-8a514ad23499`, ~3.22M rows across 51 settlement CSVs, snapshot through Sept 2026): Broader historical coverage since 1998 including explicit sold ownership share (`portion` and `declared_amount`), at parcel (`gush`/`chelka`/`sub_chelka`) + settlement granularity without neighborhood or street columns.
+### Dual-Snapshot Hybrid Architecture (`over.org.il`)
+Exploratory Data Analysis (EDA) during Phase 1 revealed a classic real-world data engineering trade-off between the two open snapshots hosted on `over.org.il`:
+1. **`taxes_nadlan_full` (`bronze_taxes_transactions`, ~3.22M rows across 51 settlement CSVs, 1998–Sept 2026):** Provides **near-complete (~90%–98%) national market coverage across every full year from 1998 to 2025** plus explicit sold ownership share (`portion` and `declared_amount`), but lacks neighborhood, street address, floor, and Sale Law (`hok_hamecher`) attributes.
+2. **`nadlan_gov_full` (`bronze_property_transactions`, ~1.33M raw rows / ~640K unique deals, updated Dec 2026):** Contains rich property-level attributes (**neighborhood (`neighborhood_name`)**, **street address (`address`)**, **floor (`floor`)**, **Sale Law / new-build indicator (`hok_hamecher`)**, and coordinates), but contains ~52% overlapping scrape duplicates and recency-skewed partial coverage (~15% in 1998–2020 vs. ~54% in 2025).
+
+**Our Solution:** Both snapshots are ingested idempotently into **Bronze**. In **Silver**, `taxes_nadlan_full` serves as the authoritative historical transaction spine (accurate volume trends & `portion` filtering), while `nadlan_gov_full` enriches transactions at two levels:
+- **Parcel-level spatial bridge (`settlement_code + gush + chelka -> neighborhood_name`):** Assigns verified neighborhoods even to older historical transactions on the same cadastral parcel.
+- **Deal-level enrichment:** Attaches street address, parsed floor number, and `hok_hamecher` where matching records exist, and unions any post-cutoff late-2026 transactions present only in `nadlan_gov_full`.
 
 ### Implications of a Historical Snapshot on Freshness
 Because the upstream Tax Authority portal no longer exposes an open live feed, this warehouse models a **historical batch snapshot** rather than a real-time feed:

@@ -6,8 +6,10 @@
 
 ## 2. ארכיטקטורה ומבנה קבצים
 ארכיטקטורת Medallion + Star Schema:
-- **Bronze** (`scripts/` + Unity Catalog Volume): טעינה אידמפוטנטית של קבצי המקור לטבלת Delta גולמית עם עמודות מטא-דאטה (`_ingested_at`, `_source_file`, `_batch_id`, `_source_name`).
-- **Silver** (`models/staging/`, `models/intermediate/`): תרגום שמות שדות לאנגלית, המרת טיפוסים, נרמול שמות יישובים ושכונות בעברית, דה-דופליקציה, חישוב `price_per_sqm` וסינון/סימון חריגים מתועדים.
+- **Bronze** (`scripts/ingest_bronze.py` + Unity Catalog Volume): טעינה אידמפוטנטית (מבוססת `SHA-256`) של שני מאגרי המקור משלימים מ-`over.org.il` לטבלאות Delta בלתי-משתנות:
+  1. `bronze_taxes_transactions` (`taxes_nadlan_full`, כ-3.22M שורות, 1998–2026) — שדרת העסקאות ההיסטורית המלאה עם `portion`.
+  2. `bronze_property_transactions` (`nadlan_gov_full`, כ-1.33M שורות) — שכבת העשרה לשכונה, רחוב, קומה ו-`hok_hamecher`.
+- **Silver** (`models/staging/`, `models/intermediate/`): תרגום שמות שדות לאנגלית, המרת טיפוסים (`DD/MM/YYYY` ו-`YYYY-MM-DD`), נרמול שמות יישובים ושכונות בעברית, העשרת שכונה לפי גוש/חלקה והתאמת עסקה, דה-דופליקציה, חישוב `price_per_sqm` וסינון/סימון חריגים (`portion < 1`, העברות חלקיות וכו').
 - **Gold Core** (`models/marts/core/`, `snapshots/`): מודל ממדי (Star Schema) הכולל `fct_property_transactions` (מודל `incremental` עם `merge`), `dim_city`, `dim_date`, `dim_property`, ו-dbt Snapshot (`SCD2`).
 - **Gold Analytics / Marts** (`models/marts/analytics/`, `sql/`): טבלאות אנליטיות לדשבורד (`mart_city_monthly_prices`, `mart_neighborhood_prices`, `mart_rooms_price_trends`, ושינוי שנתי YoY).
 - **תיעוד וראיונות** (`README.md`, `docs/interview-notes.md`): README טכני מלא באנגלית וסיכום החלטות לראיונות בעברית.
