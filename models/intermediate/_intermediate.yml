@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: int_parcel_neighborhood_lookup
+    description: >
+      Deduplicated 1:1 spatial lookup mapping each Israeli cadastral parcel
+      (`settlement_code + gush_num + chelka_num`) to its modal neighborhood name and
+      centroid coordinates from `nadlan_gov_full`. Enforces a unique key to guarantee
+      zero row fan-out when left-joined onto the historical transactions spine.
+    columns:
+      - name: parcel_lookup_key
+        description: "Deterministic hash key of (settlement_code, gush_num, chelka_num)."
+        data_tests:
+          - unique
+          - not_null
+      - name: neighborhood_name_he
+        description: "Canonical Hebrew neighborhood name for the parcel."
+        data_tests:
+          - not_null
+
+  - name: int_nadlan_gov_deal_enrichment
+    description: >
+      Deduplicated 1:1 deal-level lookup from `nadlan_gov_full` keyed on
+      (`settlement_code`, `gush_num`, `chelka_num`, `sub_parcel_int`, `deal_date`,
+      `deal_amount_rounded_nis`). Supplies street address, integer floor, building
+      floors, and Sale Law (`is_hok_hamecher`) attributes without risking join fan-out.
+    columns:
+      - name: deal_match_key
+        description: "Deterministic hash key of the 6-column deal matching grain."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_property_transactions_cleansed
+    description: >
+      Core Silver table combining the deduplicated 3.22M Israel Tax Authority transaction
+      spine with 1:1 deal and parcel-level enrichments from `nadlan_gov_full` and district
+      classifications from `seed_city_districts`. Preserves all asset classes and partial
+      transfers while flagging non-arms-length or anomalous records via `outlier_reason`
+      and `is_clean_residential_deal`.
+
+      Documented Outlier & Eligibility Rules (`outlier_reason`):
+      1. `invalid_or_out_of_range_date`: Missing date, pre-1998 dummy date (e.g. 1900-01-01), or future date.
+      2. `missing_settlement_code`: Unidentified municipality code.
+      3. `non_residential_property`: Commercial, office, industrial, storage, parking, or unbuilt land.
+      4. `partial_ownership_transfer`: `sold_portion` outside [0.99, 1.01] (e.g. inheritance / divorce fractional shares).
+      5. `missing_or_implausible_price`: `deal_amount_nis` outside [100,000, 150,000,000] NIS.
+      6. `missing_or_implausible_area`: `gross_area_sqm` outside [15, 1,000] sqm.
+      7. `implausible_price_per_sqm`: `price_per_sqm_nis` outside [1,500, 250,000] NIS/sqm.
+      8. `ok`: Clean arms-length built residential transaction (`is_clean_residential_deal = true`).
+    columns:
+      - name: transaction_id
+        description: "Stable surrogate primary key of the deduplicated transaction."
+        data_tests:
+          - unique
+          - not_null
+      - name: city_name_he
+        description: "Canonical normalized Hebrew municipality name."
+        data_tests:
+          - not_null
+      - name: neighborhood_resolution_method
+        description: "How neighborhood was resolved: deal_match, parcel_bridge, or unmapped."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["deal_match", "parcel_bridge", "unmapped"]
+      - name: new_or_second_hand
+        description: "Categorizes deal as 'new_build' (Sale Law or built within 1 yr of deal) vs 'second_hand'."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["new_build", "second_hand"]
+      - name: outlier_reason
+        description: "Explicit data-quality / market-scope rule classification ('ok' for valid residential market deals)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "ok"
+                  - "invalid_or_out_of_range_date"
+                  - "missing_settlement_code"
+                  - "non_residential_property"
+                  - "partial_ownership_transfer"
+                  - "missing_or_implausible_price"
+                  - "missing_or_implausible_area"
+                  - "implausible_price_per_sqm"
+      - name: is_clean_residential_deal
+        description: "Boolean flag true iff outlier_reason = 'ok'; used by residential pricing KPI marts."
+        data_tests:
+          - not_null

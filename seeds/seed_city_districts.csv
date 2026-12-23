@@ -1,0 +1,61 @@
+settlement_code,city_name_he_canonical,city_name_en,district_he,district_en,market_tier
+5000,תל אביב-יפו,Tel Aviv-Yafo,מחוז תל אביב,Tel Aviv,core_demand
+3000,ירושלים,Jerusalem,מחוז ירושלים,Jerusalem,core_demand
+4000,חיפה,Haifa,מחוז חיפה,Haifa,outer_ring
+7900,פתח תקווה,Petah Tikva,מחוז המרכז,Central,core_demand
+8300,ראשון לציון,Rishon LeZion,מחוז המרכז,Central,core_demand
+9000,באר שבע,Be'er Sheva,מחוז הדרום,Southern,periphery
+7400,נתניה,Netanya,מחוז המרכז,Central,outer_ring
+70,אשדוד,Ashdod,מחוז הדרום,Southern,outer_ring
+7100,אשקלון,Ashkelon,מחוז הדרום,Southern,periphery
+8600,רמת גן,Ramat Gan,מחוז תל אביב,Tel Aviv,core_demand
+6600,חולון,Holon,מחוז תל אביב,Tel Aviv,core_demand
+8400,רחובות,Rehovot,מחוז המרכז,Central,outer_ring
+6200,בת ים,Bat Yam,מחוז תל אביב,Tel Aviv,core_demand
+6500,חדרה,Hadera,מחוז חיפה,Haifa,outer_ring
+6100,בני ברק,Bnei Brak,מחוז תל אביב,Tel Aviv,core_demand
+6400,הרצלייה,Herzliya,מחוז תל אביב,Tel Aviv,core_demand
+2610,בית שמש,Beit Shemesh,מחוז ירושלים,Jerusalem,outer_ring
+1200,מודיעין-מכבים-רעות,Modi'in-Maccabim-Re'ut,מחוז המרכז,Central,core_demand
+6900,כפר סבא,Kfar Saba,מחוז המרכז,Central,core_demand
+7700,עפולה,Afula,מחוז הצפון,Northern,periphery
+8700,רעננה,Ra'anana,מחוז המרכז,Central,core_demand
+9100,נהרייה,Nahariya,מחוז הצפון,Northern,periphery
+2600,אילת,Eilat,מחוז הדרום,Southern,periphery
+2630,קריית גת,Kiryat Gat,מחוז הדרום,Southern,periphery
+9700,הוד השרון,Hod HaSharon,מחוז המרכז,Central,core_demand
+6800,קריית אתא,Kiryat Ata,מחוז חיפה,Haifa,outer_ring
+7000,לוד,Lod,מחוז המרכז,Central,outer_ring
+6300,גבעתיים,Givatayim,מחוז תל אביב,Tel Aviv,core_demand
+8200,קריית מוצקין,Kiryat Motzkin,מחוז חיפה,Haifa,outer_ring
+8500,רמלה,Ramla,מחוז המרכז,Central,outer_ring
+9500,קריית ביאליק,Kiryat Bialik,מחוז חיפה,Haifa,outer_ring
+6700,טבריה,Tiberias,מחוז הצפון,Northern,periphery
+246,נתיבות,Netivot,מחוז הדרום,Southern,periphery
+2650,רמת השרון,Ramat HaSharon,מחוז תל אביב,Tel Aviv,core_demand
+1139,כרמיאל,Karmiel,מחוז הצפון,Northern,periphery
+2640,ראש העין,Rosh HaAyin,מחוז המרכז,Central,outer_ring
+7600,עכו,Acre (Akko),מחוז הצפון,Northern,periphery
+7800,פרדס חנה-כרכור,Pardes Hanna-Karkur,מחוז חיפה,Haifa,outer_ring
+9600,קריית ים,Kiryat Yam,מחוז חיפה,Haifa,outer_ring
+7200,נס ציונה,Ness Ziona,מחוז המרכז,Central,core_demand
+2660,יבנה,Yavne,מחוז המרכז,Central,outer_ring
+1061,נוף הגליל,Nof HaGalil,מחוז הצפון,Northern,periphery
+2620,קריית אונו,Kiryat Ono,מחוז תל אביב,Tel Aviv,core_demand
+31,אופקים,Ofakim,מחוז הדרום,Southern,periphery
+2530,באר יעקב,Be'er Ya'akov,מחוז המרכז,Central,outer_ring
+9400,יהוד-מונוסון,Yehud-Monosson,מחוז המרכז,Central,core_demand
+2400,אור יהודה,Or Yehuda,מחוז תל אביב,Tel Aviv,core_demand
+1031,שדרות,Sderot,מחוז הדרום,Southern,periphery
+2500,נשר,Nesher,מחוז חיפה,Haifa,outer_ring
+9300,זכרון יעקב,Zikhron Ya'akov,מחוז חיפה,Haifa,outer_ring
+8000,צפת,Safed (Tzfat),מחוז הצפון,Northern,periphery
+2300,קריית טבעון,Kiryat Tiv'on,מחוז חיפה,Haifa,outer_ring
+9200,בית שאן,Beit She'an,מחוז הצפון,Northern,periphery
+1020,אור עקיבא,Or Akiva,מחוז חיפה,Haifa,outer_ring
+9800,בנימינה-גבעת עדה,Binyamina-Givat Ada,מחוז חיפה,Haifa,outer_ring
+2800,קריית שמונה,Kiryat Shmona,מחוז הצפון,Northern,periphery
+3616,מעלה אדומים,Ma'ale Adumim,מחוז יהודה ושומרון,Judea and Samaria,outer_ring
+3570,אריאל,Ariel,מחוז יהודה ושומרון,Judea and Samaria,outer_ring
+1034,מגדל העמק,Migdal HaEmek,מחוז הצפון,Northern,periphery
+7300,נצרת,Nazareth,מחוז הצפון,Northern,periphery

@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_girsaot__taxes_transactions
+    description: >
+      Silver staging view over `bronze_taxes_transactions` (~3.22M historical Israel Tax
+      Authority deals, 1998–2026). Casts strings safely (`TRY_CAST`, `DD/MM/YYYY` date parsing),
+      normalizes Hebrew municipality names, standardizes sub-parcel integers, and classifies
+      Hebrew `deal_nature` into `property_category` and `property_type_en`.
+    columns:
+      - name: settlement_code
+        description: "CBS / Ministry of Interior locality code (סמל יישוב)."
+      - name: city_name_he
+        description: "Normalized Hebrew locality name."
+      - name: gush_num
+        description: "Cadastral block integer (גוש)."
+      - name: chelka_num
+        description: "Cadastral parcel integer (חלקה)."
+      - name: sub_parcel_int
+        description: "Normalized sub-parcel integer (0 when unreported / parcel-level)."
+        data_tests:
+          - not_null
+      - name: deal_date
+        description: "Parsed transaction contract date."
+      - name: deal_amount_nis
+        description: "Estimated full transaction value in NIS."
+      - name: sold_portion
+        description: "Fraction of property rights transferred (1.0 = full ownership)."
+      - name: property_category
+        description: "High-level asset class derived from Hebrew deal_nature."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["residential", "land", "commercial", "other"]
+      - name: property_type_en
+        description: "Standardized English property subtype."
+        data_tests:
+          - not_null
+
+  - name: stg_girsaot__nadlan_gov_transactions
+    description: >
+      Silver staging view over `bronze_property_transactions` (~1.33M enriched nadlan.gov.il
+      records). Parses ISO dates, normalizes Hebrew city/neighborhood/street strings, parses
+      Hebrew ordinal floor names (`ראשונה`, `מרתף`, `קרקע`) into `floor_num`, and extracts
+      Sale Law (`is_hok_hamecher`) and WGS84 coordinates.
+    columns:
+      - name: settlement_code
+        description: "CBS locality code."
+      - name: neighborhood_name_he
+        description: "Normalized Hebrew neighborhood name."
+      - name: street_address_he
+        description: "Normalized Hebrew street address."
+      - name: floor_num
+        description: "Parsed integer floor (-1 = basement, 0 = ground, >=1 = above ground)."
+      - name: is_hok_hamecher
+        description: "True when transaction was reported under the Sale Law (new developer build)."

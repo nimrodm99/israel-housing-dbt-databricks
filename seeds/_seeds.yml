@@ -1,0 +1,54 @@
+version: 2
+
+seeds:
+  - name: seed_city_districts
+    description: >
+      Reference mapping of official Israeli CBS locality codes (`settlement_code`)
+      to canonical Hebrew/English municipality names, administrative districts, and
+      real-estate demand tiers. Replaces hardcoded CASE statements in SQL models.
+    config:
+      column_types:
+        settlement_code: int
+        city_name_he_canonical: string
+        city_name_en: string
+        district_he: string
+        district_en: string
+        market_tier: string
+    columns:
+      - name: settlement_code
+        description: "Official CBS / Ministry of Interior locality code (סמל יישוב)."
+        data_tests:
+          - unique
+          - not_null
+      - name: city_name_he_canonical
+        description: "Normalized Hebrew municipality name."
+        data_tests:
+          - not_null
+      - name: city_name_en
+        description: "English municipality name for bilingual analytics and dashboards."
+        data_tests:
+          - not_null
+      - name: district_en
+        description: "Israeli administrative district in English."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "Tel Aviv"
+                  - "Central"
+                  - "Jerusalem"
+                  - "Haifa"
+                  - "Southern"
+                  - "Northern"
+                  - "Judea and Samaria"
+      - name: market_tier
+        description: "Macro real-estate market tier."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "core_demand"
+                  - "outer_ring"
+                  - "periphery"
