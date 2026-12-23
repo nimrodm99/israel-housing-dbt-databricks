@@ -1,0 +1,490 @@
+{
+  "datasets": [
+    {
+      "name": "ds_kpi_summary",
+      "displayName": "Warehouse KPI Summary",
+      "queryLines": [
+        "SELECT\n",
+        "  COUNT(*) AS total_clean_deals,\n",
+        "  COUNT(DISTINCT CONCAT(settlement_code, '-', neighborhood_name_he)) AS distinct_neighborhoods,\n",
+        "  CAST(ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY CASE WHEN deal_year = 2025 THEN deal_amount_nis END), 0) AS BIGINT) AS national_median_2025_nis,\n",
+        "  CAST(ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY CASE WHEN deal_year = 2025 THEN price_per_sqm_nis END), 0) AS BIGINT) AS national_ppsqm_2025_nis\n",
+        "FROM workspace.israel_housing_dev.fct_property_transactions\n"
+      ]
+    },
+    {
+      "name": "ds_city_monthly",
+      "displayName": "City Monthly Prices & YoY",
+      "queryLines": [
+        "SELECT\n",
+        "  city_name_he,\n",
+        "  city_name_en,\n",
+        "  district_en,\n",
+        "  CAST(year_month AS TIMESTAMP) AS year_month,\n",
+        "  deal_year,\n",
+        "  transaction_count,\n",
+        "  median_price_nis,\n",
+        "  median_price_per_sqm_nis,\n",
+        "  yoy_median_price_change_pct,\n",
+        "  yoy_ppsqm_change_pct\n",
+        "FROM workspace.israel_housing_dev.mart_city_monthly_prices\n",
+        "WHERE is_reliable_sample = true\n",
+        "  AND deal_year >= 2012\n",
+        "  AND settlement_code IN (5000, 3000, 4000, 7900, 8300, 9000, 7400, 8600)\n",
+        "ORDER BY year_month ASC\n"
+      ]
+    },
+    {
+      "name": "ds_neighborhood_yoy",
+      "displayName": "Neighborhood Annual Prices & YoY",
+      "queryLines": [
+        "SELECT\n",
+        "  city_name_he,\n",
+        "  neighborhood_name_he,\n",
+        "  deal_year,\n",
+        "  transaction_count,\n",
+        "  CAST(median_price_nis AS BIGINT) AS median_price_nis,\n",
+        "  CAST(median_price_per_sqm_nis AS BIGINT) AS median_price_per_sqm_nis,\n",
+        "  yoy_median_price_change_pct,\n",
+        "  yoy_ppsqm_change_pct,\n",
+        "  new_build_share_pct\n",
+        "FROM workspace.israel_housing_dev.mart_neighborhood_prices\n",
+        "WHERE is_reliable_sample = true AND deal_year >= 2015\n",
+        "ORDER BY deal_year DESC, transaction_count DESC\n"
+      ]
+    },
+    {
+      "name": "ds_rooms_trends",
+      "displayName": "Rooms & New Build Trends",
+      "queryLines": [
+        "SELECT\n",
+        "  city_name_he,\n",
+        "  deal_year,\n",
+        "  rooms_bucket,\n",
+        "  new_or_second_hand,\n",
+        "  transaction_count,\n",
+        "  CAST(median_price_nis AS BIGINT) AS median_price_nis,\n",
+        "  CAST(median_price_per_sqm_nis AS BIGINT) AS median_price_per_sqm_nis,\n",
+        "  yoy_median_price_change_pct\n",
+        "FROM workspace.israel_housing_dev.mart_rooms_price_trends\n",
+        "WHERE is_reliable_sample = true\n",
+        "  AND deal_year >= 2015\n",
+        "  AND settlement_code IN (5000, 3000, 4000, 7900, 8300, 9000, 7400, 8600, 6400, 1200)\n",
+        "ORDER BY deal_year DESC, city_name_he ASC, rooms_bucket ASC\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview_page",
+      "displayName": "Israel Housing Analytics",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "header_banner",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Israel Housing Market Warehouse — dbt + Databricks Unity Catalog\n",
+                "Curated arms-length residential transactions from **Adv. Guy Zomer's Girsaot La'Am (`over.org.il`)** archive of Israel Tax Authority filings (1998–2026).\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_deals",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi_summary",
+                  "fields": [
+                    {
+                      "name": "total_clean_deals",
+                      "expression": "`total_clean_deals`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_clean_deals",
+                  "displayName": "Clean Residential Deals"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Curated Residential Deals (1998-2026)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_median_2025",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi_summary",
+                  "fields": [
+                    {
+                      "name": "national_median_2025_nis",
+                      "expression": "`national_median_2025_nis`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "national_median_2025_nis",
+                  "displayName": "2025 Median Price (NIS)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "National Median Price (2025, NIS)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_ppsqm_2025",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi_summary",
+                  "fields": [
+                    {
+                      "name": "national_ppsqm_2025_nis",
+                      "expression": "`national_ppsqm_2025_nis`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "national_ppsqm_2025_nis",
+                  "displayName": "2025 Median NIS/Sqm"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "National Median Price / Sqm (2025, NIS)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_city_monthly_ppsqm",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_city_monthly",
+                  "fields": [
+                    {
+                      "name": "year_month",
+                      "expression": "`year_month`"
+                    },
+                    {
+                      "name": "city_name_en",
+                      "expression": "`city_name_en`"
+                    },
+                    {
+                      "name": "median_price_per_sqm_nis",
+                      "expression": "AVG(`median_price_per_sqm_nis`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "year_month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "median_price_per_sqm_nis",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Median NIS / Sqm"
+                },
+                "color": {
+                  "fieldName": "city_name_en",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "City"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Median Price per Sqm (NIS) — Major Israeli Cities"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "table_neighborhood_yoy",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_neighborhood_yoy",
+                  "fields": [
+                    {
+                      "name": "city_name_he",
+                      "expression": "`city_name_he`"
+                    },
+                    {
+                      "name": "neighborhood_name_he",
+                      "expression": "`neighborhood_name_he`"
+                    },
+                    {
+                      "name": "deal_year",
+                      "expression": "`deal_year`"
+                    },
+                    {
+                      "name": "transaction_count",
+                      "expression": "`transaction_count`"
+                    },
+                    {
+                      "name": "median_price_nis",
+                      "expression": "`median_price_nis`"
+                    },
+                    {
+                      "name": "median_price_per_sqm_nis",
+                      "expression": "`median_price_per_sqm_nis`"
+                    },
+                    {
+                      "name": "yoy_median_price_change_pct",
+                      "expression": "`yoy_median_price_change_pct`"
+                    },
+                    {
+                      "name": "yoy_ppsqm_change_pct",
+                      "expression": "`yoy_ppsqm_change_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "city_name_he",
+                    "displayName": "City (עיר)"
+                  },
+                  {
+                    "fieldName": "neighborhood_name_he",
+                    "displayName": "Neighborhood (שכונה)"
+                  },
+                  {
+                    "fieldName": "deal_year",
+                    "displayName": "Year"
+                  },
+                  {
+                    "fieldName": "transaction_count",
+                    "displayName": "Deals"
+                  },
+                  {
+                    "fieldName": "median_price_nis",
+                    "displayName": "Median Price (₪)"
+                  },
+                  {
+                    "fieldName": "median_price_per_sqm_nis",
+                    "displayName": "Median ₪/Sqm"
+                  },
+                  {
+                    "fieldName": "yoy_median_price_change_pct",
+                    "displayName": "YoY Price %"
+                  },
+                  {
+                    "fieldName": "yoy_ppsqm_change_pct",
+                    "displayName": "YoY ₪/Sqm %"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Neighborhood Price & YoY (%) Explorer (Searchable)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "table_rooms_trends",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_rooms_trends",
+                  "fields": [
+                    {
+                      "name": "city_name_he",
+                      "expression": "`city_name_he`"
+                    },
+                    {
+                      "name": "deal_year",
+                      "expression": "`deal_year`"
+                    },
+                    {
+                      "name": "rooms_bucket",
+                      "expression": "`rooms_bucket`"
+                    },
+                    {
+                      "name": "new_or_second_hand",
+                      "expression": "`new_or_second_hand`"
+                    },
+                    {
+                      "name": "transaction_count",
+                      "expression": "`transaction_count`"
+                    },
+                    {
+                      "name": "median_price_nis",
+                      "expression": "`median_price_nis`"
+                    },
+                    {
+                      "name": "median_price_per_sqm_nis",
+                      "expression": "`median_price_per_sqm_nis`"
+                    },
+                    {
+                      "name": "yoy_median_price_change_pct",
+                      "expression": "`yoy_median_price_change_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "city_name_he",
+                    "displayName": "City (עיר)"
+                  },
+                  {
+                    "fieldName": "deal_year",
+                    "displayName": "Year"
+                  },
+                  {
+                    "fieldName": "rooms_bucket",
+                    "displayName": "Rooms"
+                  },
+                  {
+                    "fieldName": "new_or_second_hand",
+                    "displayName": "Segment"
+                  },
+                  {
+                    "fieldName": "transaction_count",
+                    "displayName": "Deals"
+                  },
+                  {
+                    "fieldName": "median_price_nis",
+                    "displayName": "Median Price (₪)"
+                  },
+                  {
+                    "fieldName": "median_price_per_sqm_nis",
+                    "displayName": "Median ₪/Sqm"
+                  },
+                  {
+                    "fieldName": "yoy_median_price_change_pct",
+                    "displayName": "YoY Price %"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Apartment Size (Rooms) & New-Build vs. Second-Hand Trends"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
