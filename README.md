@@ -121,8 +121,8 @@ israel-housing-dbt-databricks/
 ├── docs/
 │   ├── dashboard/           # Zero-login interactive portfolio web dashboard (HTML + ECharts + exported marts)
 │   ├── images/              # Verified dbt lineage & dashboard PNG screenshots
-│   ├── code-walkthrough-interview-guide.pdf  # Hebrew RTL code walkthrough & study guide
-│   └── interview-notes.md   # Hebrew interview storybook & architecture trade-offs
+│   ├── technical-documentation.pdf  # Full Hebrew RTL technical & development process documentation
+│   └── development-notes.md # Hebrew development process notes, EDA findings & architecture trade-offs
 ├── macros/                  # normalize_hebrew_text, parse_hebrew_floor, calculate_price_per_sqm
 ├── models/
 │   ├── staging/             # _sources.yml, stg_girsaot__taxes_transactions, stg_girsaot__nadlan_gov_transactions

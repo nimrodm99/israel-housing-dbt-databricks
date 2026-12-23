@@ -14,7 +14,7 @@
 - **Gold Analytics Marts & Dashboards** (`models/marts/analytics/`, `sql/`, `scripts/build_dashboards.py`, `docs/dashboard/`):
   - טבלאות `mart_city_monthly_prices`, `mart_neighborhood_prices` (`1,108` שכונות), ו-`mart_rooms_price_trends`.
   - דשבורד חי ב-Databricks AI/BI (`sql/israel_housing_dashboard.lvdash.json`) + דשבורד Web אינטראקטיבי ללא Login לפורטפוליו (`docs/dashboard/index.html`).
-- **בדיקות, CI והכנה לראיון** (`tests/`, `.github/workflows/ci.yml`, `docs/interview-notes.md`, `docs/code-walkthrough-interview-guide.pdf`): 88 בדיקות Data + 2 בדיקות dbt Unit + 8 בדיקות Pytest + SQLFluff ב-CI.
+- **בדיקות, CI ותיעוד טכני** (`tests/`, `.github/workflows/ci.yml`, `docs/technical-documentation.pdf`, `docs/development-notes.md`): 88 בדיקות Data + 2 בדיקות dbt Unit + 9 בדיקות Pytest + SQLFluff ב-CI.
 
 ## 3. הגדרות סביבה וכללים
 - **עלות אפס קשיחה**: Databricks Free Edition (`2X-Small` Serverless SQL Warehouse).
