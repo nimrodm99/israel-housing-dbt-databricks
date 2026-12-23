@@ -1,0 +1,20 @@
+version: 2
+
+snapshots:
+  - name: snap_city_districts
+    description: >
+      SCD Type 2 snapshot tracking historical changes to Israeli municipality attributes
+      (`city_name_he_canonical`, `district_en`, and `market_tier`). Over multi-decade
+      horizons (1998–2026), Israeli localities undergo municipal mergers (e.g., Modi'in-Maccabim-Re'ut,
+      Yehud-Monosson), status upgrades, and demand-tier shifts (e.g., outer-ring towns shifting
+      into core demand corridors after rail/highway expansion). Capturing `dbt_valid_from` and
+      `dbt_valid_to` preserves point-in-time dimensional history whenever `seed_city_districts` evolves.
+    columns:
+      - name: settlement_code
+        description: "Official CBS municipality identifier."
+      - name: market_tier
+        description: "Demand tier valid during [dbt_valid_from, dbt_valid_to)."
+      - name: dbt_valid_from
+        description: "UTC timestamp when this dimension version became active."
+      - name: dbt_valid_to
+        description: "UTC timestamp when superseded (NULL for current active record)."

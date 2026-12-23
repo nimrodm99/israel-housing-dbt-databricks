@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: mart_city_monthly_prices
+    description: >
+      Monthly city-level housing KPIs (transaction volume, P25/Median/P75 price in NIS,
+      median price per sqm, new-build share, and calendar-exact 12-month YoY % changes).
+    columns:
+      - name: city_month_key
+        description: "Surrogate primary key for (settlement_code, year_month)."
+        data_tests:
+          - unique
+          - not_null
+      - name: city_key
+        description: "Foreign key to dim_city."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_city')
+                field: city_key
+      - name: year_month
+        description: "First day of the transaction month."
+        data_tests:
+          - not_null
+      - name: transaction_count
+        description: "Count of clean residential market deals in the city and month."
+        data_tests:
+          - not_null
+      - name: median_price_nis
+        description: "Median transaction price in NIS."
+        data_tests:
+          - not_null
+      - name: median_price_per_sqm_nis
+        description: "Median price per square meter in NIS/sqm."
+        data_tests:
+          - not_null
+      - name: yoy_median_price_change_pct
+        description: "Percentage change in median price vs. the exact same calendar month 12 months prior."
+
+  - name: mart_neighborhood_prices
+    description: >
+      Annual neighborhood-level housing KPIs across Israel (~1.10M neighborhood-attributed
+      clean residential transactions), tracking median price, IQR (P25-P75), median price per sqm,
+      volume, new-build share, and Year-over-Year (YoY %) appreciation.
+    columns:
+      - name: neighborhood_year_key
+        description: "Surrogate primary key for (settlement_code, neighborhood_name_he, deal_year)."
+        data_tests:
+          - unique
+          - not_null
+      - name: city_key
+        description: "Foreign key to dim_city."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_city')
+                field: city_key
+      - name: neighborhood_name_he
+        description: "Normalized Hebrew neighborhood name."
+        data_tests:
+          - not_null
+      - name: deal_year
+        description: "Calendar year of transactions."
+        data_tests:
+          - not_null
+      - name: median_price_nis
+        description: "Annual median apartment/home price in the neighborhood (NIS)."
+        data_tests:
+          - not_null
+      - name: median_price_per_sqm_nis
+        description: "Annual median price per square meter in the neighborhood (NIS/sqm)."
+        data_tests:
+          - not_null
+      - name: yoy_median_price_change_pct
+        description: "Year-over-year percentage change in neighborhood median price."
+
+  - name: mart_rooms_price_trends
+    description: >
+      Annual price, price-per-sqm, volume, and YoY trend mart segmented by municipality,
+      room-count bucket (`1-2`, `3`, `4`, `5`, `6+` rooms), and `new_build` vs. `second_hand`.
+    columns:
+      - name: city_rooms_year_key
+        description: "Surrogate primary key for (settlement_code, deal_year, rooms_bucket, new_or_second_hand)."
+        data_tests:
+          - unique
+          - not_null
+      - name: rooms_bucket
+        description: "Room count category."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["1-2 Rooms", "3 Rooms", "4 Rooms", "5 Rooms", "6+ Rooms"]
+      - name: new_or_second_hand
+        description: "New build vs. second-hand resale."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["new_build", "second_hand"]
+      - name: median_price_nis
+        description: "Median price in NIS for the segment."
+        data_tests:
+          - not_null
