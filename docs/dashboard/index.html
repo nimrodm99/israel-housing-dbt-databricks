@@ -2,7 +2,16 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="נדל״ן ישראל" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>מחסן נתוני נדל״ן בישראל — דשבורד אנליטי (dbt + Databricks)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,72 +33,126 @@
       --amber: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
       color: var(--text);
       font-family: 'Heebo', 'Inter', system-ui, sans-serif;
       min-height: 100vh;
-      padding: 24px 28px 40px;
+      padding: 20px 24px 36px;
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-bottom: max(32px, env(safe-area-inset-bottom));
     }
-    .container { max-width: 1480px; margin: 0 auto; }
+    .container { max-width: 1480px; margin: 0 auto; width: 100%; overflow-x: hidden; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 20px;
+      gap: 14px;
       flex-wrap: wrap;
-      padding-bottom: 18px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .title-group h1 {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      line-height: 1.25;
       background: linear-gradient(90deg, #f8fafc, #7dd3fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .title-group p { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .title-group p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; line-height: 1.45; }
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
     .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .badge {
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.3);
       color: #bae6fd;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-family: 'Inter', 'Heebo', sans-serif;
     }
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #f8fafc;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.12s;
+      white-space: nowrap;
+    }
+    .install-btn:active { transform: scale(0.97); }
+    .install-btn.hidden { display: none; }
+    .install-hint {
+      display: none;
+      width: 100%;
+      background: rgba(30, 58, 138, 0.45);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #e0f2fe;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .install-hint.visible { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .install-hint button {
+      background: transparent;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #bae6fd;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
       background: rgba(17, 24, 39, 0.88);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 18px;
-      margin-bottom: 20px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
       backdrop-filter: blur(10px);
     }
+    .control-field { min-width: 0; }
     .control-field label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-weight: 600;
     }
     .control-field select, .control-field input {
       width: 100%;
+      max-width: 100%;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid #334155;
       border-radius: 9px;
-      padding: 9px 12px;
+      padding: 9px 11px;
       font-size: 0.95rem;
       font-family: inherit;
       outline: none;
+      min-height: 42px;
     }
     .control-field select:focus, .control-field input:focus {
       border-color: var(--accent);
@@ -97,90 +160,140 @@
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 1000px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
     .kpi-card {
       background: linear-gradient(160deg, rgba(30, 41, 59, 0.72), rgba(17, 24, 39, 0.92));
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 14px 16px;
+      min-width: 0;
     }
-    .kpi-label { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .kpi-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; line-height: 1.3; }
     .kpi-value {
-      font-size: 1.65rem;
+      font-size: 1.58rem;
       font-weight: 800;
       margin: 6px 0 4px;
       font-family: 'Inter', 'Heebo', sans-serif;
       direction: ltr;
       text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .kpi-sub { font-size: 0.82rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
-    .pill-up { color: var(--green); font-weight: 700; direction: ltr; }
-    .pill-down { color: var(--red); font-weight: 700; direction: ltr; }
-    .pill-flat { color: var(--muted); font-weight: 600; direction: ltr; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill-up { color: var(--green); font-weight: 700; direction: ltr; white-space: nowrap; }
+    .pill-down { color: var(--red); font-weight: 700; direction: ltr; white-space: nowrap; }
+    .pill-flat { color: var(--muted); font-weight: 600; direction: ltr; white-space: nowrap; }
 
     .charts-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
-      gap: 18px;
-      margin-bottom: 20px;
+      gap: 16px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
     .panel {
       background: rgba(17, 24, 39, 0.9);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 15px 16px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      flex-wrap: wrap;
       margin-bottom: 10px;
-      gap: 10px;
+      gap: 4px 12px;
     }
-    .panel-title { font-size: 1.02rem; font-weight: 700; color: #e2e8f0; }
-    .panel-sub { font-size: 0.78rem; color: var(--muted); }
-    .chart-box { width: 100%; height: 330px; }
+    .panel-title { font-size: 1rem; font-weight: 700; color: #e2e8f0; line-height: 1.35; }
+    .panel-sub { font-size: 0.76rem; color: var(--muted); }
+    .chart-box { width: 100%; height: 320px; }
 
-    .table-wrap { max-height: 360px; overflow-y: auto; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      max-height: 360px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 8px;
+      border: 1px solid rgba(38, 50, 72, 0.55);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 520px; }
     th {
       position: sticky;
       top: 0;
       background: #1e293b;
       color: #cbd5e1;
       text-align: right;
-      padding: 10px 12px;
+      padding: 9px 10px;
       font-weight: 700;
       border-bottom: 1px solid var(--border);
       z-index: 1;
+      white-space: nowrap;
     }
     td {
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-bottom: 1px solid rgba(38, 50, 72, 0.6);
       color: #e2e8f0;
+      vertical-align: middle;
     }
     tr.clickable-row { cursor: pointer; transition: background 0.12s; }
     tr.clickable-row:hover { background: rgba(56, 189, 248, 0.1); }
     tr.active-row { background: rgba(56, 189, 248, 0.18); }
-    .num { font-family: 'Inter', sans-serif; direction: ltr; text-align: right; }
+    .num { font-family: 'Inter', sans-serif; direction: ltr; text-align: right; white-space: nowrap; }
     footer {
-      margin-top: 24px;
-      padding-top: 16px;
+      margin-top: 20px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      line-height: 1.5;
     }
     footer a { color: var(--accent); text-decoration: none; }
+
+    /* Tablet layout */
+    @media (max-width: 1100px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Mobile layout (360px - 640px) */
+    @media (max-width: 640px) {
+      body { padding: 12px 12px 28px; }
+      header { gap: 10px; padding-bottom: 12px; margin-bottom: 12px; }
+      .title-group h1 { font-size: 1.24rem; }
+      .title-group p { font-size: 0.82rem; }
+      .header-actions { width: 100%; align-items: stretch; gap: 8px; }
+      .badges { gap: 6px; }
+      .badge { font-size: 0.7rem; padding: 3px 8px; }
+      .install-btn { justify-content: center; width: 100%; }
+      .controls { grid-template-columns: 1fr; padding: 12px; gap: 10px; margin-bottom: 12px; }
+      .control-field select, .control-field input { font-size: 16px; } /* prevents iOS auto-zoom */
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+      .kpi-card { padding: 11px 12px; border-radius: 12px; }
+      .kpi-label { font-size: 0.72rem; }
+      .kpi-value { font-size: 1.18rem; margin: 4px 0 2px; }
+      .kpi-sub { font-size: 0.71rem; gap: 4px; }
+      .charts-grid { gap: 12px; margin-bottom: 12px; }
+      .panel { padding: 12px; border-radius: 12px; }
+      .panel-header { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 8px; }
+      .panel-title { font-size: 0.92rem; }
+      .panel-sub { font-size: 0.71rem; }
+      .chart-box { height: 255px; }
+      .table-wrap { max-height: 320px; }
+      table { font-size: 0.79rem; min-width: 470px; }
+      th, td { padding: 7px 8px; }
+    }
   </style>
 </head>
 <body>
@@ -190,12 +303,22 @@
         <h1>מחסן נתוני עסקאות נדל״ן בישראל — Israel Housing Analytics</h1>
         <p id="subtitle">מדדי מחיר חציוני, מחיר למ״ר, נפח עסקאות ושינוי שנתי (YoY) לפי עיר, שכונה ומספר חדרים (1998–2026)</p>
       </div>
-      <div class="badges">
-        <span class="badge">dbt Core 1.12 + Databricks Delta Lake</span>
-        <span class="badge" id="badgeDeals">1.77M Clean Deals</span>
-        <span class="badge">Unity Catalog Star Schema</span>
+      <div class="header-actions">
+        <div class="badges">
+          <span class="badge">dbt Core 1.12 + Databricks Delta Lake</span>
+          <span class="badge" id="badgeDeals">1.77M Clean Deals</span>
+          <span class="badge">Unity Catalog Star Schema</span>
+        </div>
+        <button id="installAppBtn" class="install-btn hidden" type="button">
+          <span>📲</span><span>התקן כאפליקציה במובייל</span>
+        </button>
       </div>
     </header>
+
+    <div id="installHint" class="install-hint" role="status">
+      <span id="installHintText">להתקנה כאפליקציה במכשיר iPhone/iPad: לחץ על כפתור <strong>שתף (Share)</strong> ואז על <strong>הוסף למסך הבית (Add to Home Screen)</strong>.</span>
+      <button id="dismissInstallHint" type="button">סגור</button>
+    </div>
 
     <section class="controls">
       <div class="control-field">
@@ -462,22 +585,37 @@
         const filtered = seriesRows.filter(r => r.year >= minYear);
         const years = filtered.map(r => String(r.year));
 
+        const isMobile = window.innerWidth <= 640;
+        const axisFontSize = isMobile ? 10 : 12;
+        const axisRotate = isMobile ? 35 : 0;
+
         document.getElementById('priceChartTitle').textContent =
           `מגמת מחיר חציוני וטווח שוק (P25–P75) — ${scopeLabel}`;
         priceChart.setOption({
           backgroundColor: 'transparent',
           tooltip: {
             trigger: 'axis',
+            confine: true,
             backgroundColor: '#0f172a',
             borderColor: '#334155',
-            textStyle: { color: '#f1f5f9', fontFamily: 'Heebo, Inter' }
+            textStyle: { color: '#f1f5f9', fontFamily: 'Heebo, Inter', fontSize: isMobile ? 12 : 13 }
           },
-          legend: { data: ['חציון מחיר (₪)', 'רבעון עליון P75', 'רבעון תחתון P25'], textStyle: { color: '#94a3b8' }, top: 0 },
-          grid: { left: 72, right: 24, top: 38, bottom: 30 },
-          xAxis: { type: 'category', data: years, axisLabel: { color: '#94a3b8' }, axisLine: { lineStyle: { color: '#334155' } } },
+          legend: {
+            type: 'scroll',
+            data: ['חציון מחיר (₪)', 'רבעון עליון P75', 'רבעון תחתון P25'],
+            textStyle: { color: '#94a3b8', fontSize: isMobile ? 10 : 12 },
+            top: 0
+          },
+          grid: { left: isMobile ? 46 : 68, right: isMobile ? 12 : 24, top: isMobile ? 34 : 38, bottom: isMobile ? 34 : 30 },
+          xAxis: {
+            type: 'category',
+            data: years,
+            axisLabel: { color: '#94a3b8', fontSize: axisFontSize, rotate: axisRotate },
+            axisLine: { lineStyle: { color: '#334155' } }
+          },
           yAxis: {
             type: 'value',
-            axisLabel: { color: '#94a3b8', formatter: (v) => (v / 1e6).toFixed(1) + 'M' },
+            axisLabel: { color: '#94a3b8', fontSize: axisFontSize, formatter: (v) => (v / 1e6).toFixed(1) + 'M' },
             splitLine: { lineStyle: { color: 'rgba(51,65,85,0.45)' } }
           },
           series: [
@@ -486,8 +624,8 @@
               type: 'line',
               data: filtered.map(r => r.med),
               smooth: 0.25,
-              symbolSize: 7,
-              lineStyle: { width: 3.5, color: '#38bdf8' },
+              symbolSize: isMobile ? 5 : 7,
+              lineStyle: { width: isMobile ? 2.5 : 3.5, color: '#38bdf8' },
               itemStyle: { color: '#38bdf8' }
             },
             {
@@ -515,26 +653,32 @@
           backgroundColor: 'transparent',
           tooltip: {
             trigger: 'axis',
+            confine: true,
             backgroundColor: '#0f172a',
             borderColor: '#334155',
-            textStyle: { color: '#f1f5f9', fontFamily: 'Heebo, Inter' }
+            textStyle: { color: '#f1f5f9', fontFamily: 'Heebo, Inter', fontSize: isMobile ? 12 : 13 }
           },
-          legend: { data: ['כמות עסקאות', 'שינוי שנתי ₪/מ״ר (YoY %)'], textStyle: { color: '#94a3b8' }, top: 0 },
-          grid: { left: 55, right: 55, top: 38, bottom: 30 },
-          xAxis: { type: 'category', data: years, axisLabel: { color: '#94a3b8' } },
+          legend: {
+            type: 'scroll',
+            data: ['כמות עסקאות', 'שינוי שנתי ₪/מ״ר (YoY %)'],
+            textStyle: { color: '#94a3b8', fontSize: isMobile ? 10 : 12 },
+            top: 0
+          },
+          grid: { left: isMobile ? 42 : 55, right: isMobile ? 42 : 55, top: isMobile ? 34 : 38, bottom: isMobile ? 34 : 30 },
+          xAxis: { type: 'category', data: years, axisLabel: { color: '#94a3b8', fontSize: axisFontSize, rotate: axisRotate } },
           yAxis: [
             {
               type: 'value',
-              name: 'עסקאות',
+              name: isMobile ? '' : 'עסקאות',
               nameTextStyle: { color: '#94a3b8' },
-              axisLabel: { color: '#94a3b8' },
+              axisLabel: { color: '#94a3b8', fontSize: axisFontSize },
               splitLine: { lineStyle: { color: 'rgba(51,65,85,0.45)' } }
             },
             {
               type: 'value',
-              name: 'YoY %',
+              name: isMobile ? '' : 'YoY %',
               nameTextStyle: { color: '#94a3b8' },
-              axisLabel: { color: '#94a3b8', formatter: '{value}%' },
+              axisLabel: { color: '#94a3b8', fontSize: axisFontSize, formatter: '{value}%' },
               splitLine: { show: false }
             }
           ],
@@ -550,8 +694,8 @@
               type: 'line',
               yAxisIndex: 1,
               data: filtered.map(r => r.yoyPpsqm),
-              symbolSize: 7,
-              lineStyle: { width: 3, color: '#34d399' },
+              symbolSize: isMobile ? 5 : 7,
+              lineStyle: { width: isMobile ? 2.5 : 3, color: '#34d399' },
               itemStyle: {
                 color: (p) => (p.data != null && p.data < 0) ? '#f87171' : '#34d399'
               }
@@ -572,7 +716,7 @@
             smooth: 0.2,
             data: roomYears.map(y => byYr.get(y) ?? null),
             connectNulls: true,
-            lineStyle: { width: dashed ? 2.2 : 3, type: dashed ? 'dashed' : 'solid', color },
+            lineStyle: { width: dashed ? 2 : (isMobile ? 2.4 : 3), type: dashed ? 'dashed' : 'solid', color },
             itemStyle: { color }
           };
         };
@@ -580,20 +724,22 @@
           backgroundColor: 'transparent',
           tooltip: {
             trigger: 'axis',
+            confine: true,
             backgroundColor: '#0f172a',
             borderColor: '#334155',
-            textStyle: { color: '#f1f5f9', fontFamily: 'Heebo, Inter' }
+            textStyle: { color: '#f1f5f9', fontFamily: 'Heebo, Inter', fontSize: isMobile ? 12 : 13 }
           },
           legend: {
+            type: 'scroll',
             data: ['3 חד׳ (יד שנייה)', '4 חד׳ (יד שנייה)', '4 חד׳ (חדש מקבלן)', '5 חד׳ (יד שנייה)'],
-            textStyle: { color: '#94a3b8', fontSize: 11 },
+            textStyle: { color: '#94a3b8', fontSize: isMobile ? 10 : 11 },
             top: 0
           },
-          grid: { left: 70, right: 20, top: 40, bottom: 30 },
-          xAxis: { type: 'category', data: roomYears.map(String), axisLabel: { color: '#94a3b8' } },
+          grid: { left: isMobile ? 46 : 66, right: isMobile ? 12 : 20, top: isMobile ? 34 : 40, bottom: isMobile ? 34 : 30 },
+          xAxis: { type: 'category', data: roomYears.map(String), axisLabel: { color: '#94a3b8', fontSize: axisFontSize, rotate: axisRotate } },
           yAxis: {
             type: 'value',
-            axisLabel: { color: '#94a3b8', formatter: (v) => (v / 1e6).toFixed(1) + 'M' },
+            axisLabel: { color: '#94a3b8', fontSize: axisFontSize, formatter: (v) => (v / 1e6).toFixed(1) + 'M' },
             splitLine: { lineStyle: { color: 'rgba(51,65,85,0.45)' } }
           },
           series: [
@@ -674,7 +820,57 @@
       startYearSelect.addEventListener('change', render);
       neighSearch.addEventListener('input', render);
 
+      let lastIsMobile = window.innerWidth <= 640;
+      window.addEventListener('resize', () => {
+        const nowMobile = window.innerWidth <= 640;
+        if (nowMobile !== lastIsMobile) {
+          lastIsMobile = nowMobile;
+          render();
+        }
+      });
+
       render();
+
+      // PWA Service Worker & Install Prompt
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const installBtn = document.getElementById('installAppBtn');
+      const installHint = document.getElementById('installHint');
+      const dismissHint = document.getElementById('dismissInstallHint');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      let deferredPrompt = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone) installBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+        installHint.classList.remove('visible');
+      });
+
+      if (!isStandalone && isIos) {
+        installBtn.classList.remove('hidden');
+      }
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+        } else if (isIos) {
+          installHint.classList.add('visible');
+        }
+      });
+
+      dismissHint.addEventListener('click', () => installHint.classList.remove('visible'));
     })();
   </script>
 </body>
