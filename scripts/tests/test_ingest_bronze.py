@@ -72,3 +72,28 @@ def test_inspect_hash_and_compress_multi_strips_duplicate_headers(tmp_path: Path
     # Exactly 1 header row + 2 data rows across the 2 partitions
     assert len(rows) == 3
     assert rows[0] == TAXES_FULL_COLUMNS
+
+
+def test_env_example_covers_all_referenced_env_vars() -> None:
+    import re
+
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    example_lines = (repo_root / ".env.example").read_text(encoding="utf-8").splitlines()
+    example_keys = {
+        line.split("=", 1)[0].strip()
+        for line in example_lines
+        if "=" in line and not line.strip().startswith("#")
+    }
+    referenced: set[str] = set()
+    targets = [
+        *list((repo_root / "scripts").rglob("*.py")),
+        repo_root / "profiles.example.yml",
+        repo_root / "models" / "staging" / "_sources.yml",
+    ]
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        referenced |= set(re.findall(r"""getenv\(['"]([A-Z0-9_]+)['"]""", text))
+        referenced |= set(re.findall(r"""env_var\(['"]([A-Z0-9_]+)['"]""", text))
+
+    missing = referenced - example_keys
+    assert not missing, f"Environment variables missing from .env.example: {sorted(missing)}"

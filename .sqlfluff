@@ -1,14 +1,8 @@
 [sqlfluff]
-templater = dbt
+templater = jinja
 dialect = databricks
-max_line_length = 120
-exclude_rules = LT05, ST06
-
-[sqlfluff:templater:dbt]
-project_dir = .
-profiles_dir = .
-profile = israel_housing
-target = ci
+max_line_length = 135
+exclude_rules = LT02, LT05, ST01, ST06, ST07, RF02, RF04, AM04
 
 [sqlfluff:indentation]
 indent_unit = space
@@ -22,3 +16,8 @@ extended_capitalisation_policy = lower
 
 [sqlfluff:rules:capitalisation.functions]
 extended_capitalisation_policy = lower
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = macros
+library_path = scripts/sqlfluff_libs

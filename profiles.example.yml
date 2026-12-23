@@ -17,5 +17,5 @@ israel_housing:
       schema: israel_housing_ci
       host: dummy.cloud.databricks.com
       http_path: /sql/1.0/warehouses/0000000000000000
-      token: dapi00000000000000000000000000000000
+      token: ci_offline_placeholder_token
       threads: 2
