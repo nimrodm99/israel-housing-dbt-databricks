@@ -1,0 +1,90 @@
+name: Monthly Data Refresh (Bronze -> dbt -> Dashboards)
+
+on:
+  schedule:
+    # Runs on the 1st of every month at 06:00 UTC (08:00/09:00 Israel time)
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    name: Refresh Snapshots, Rebuild Warehouse & Update Dashboard
+    runs-on: ubuntu-latest
+
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_CATALOG: workspace
+      DATABRICKS_SCHEMA: israel_housing_dev
+      DATABRICKS_VOLUME_NAME: raw_landing
+
+    steps:
+      - name: Verify Databricks secrets are configured
+        id: check_secrets
+        run: |
+          if [[ -z "${DATABRICKS_HOST}" || -z "${DATABRICKS_HTTP_PATH}" || -z "${DATABRICKS_TOKEN}" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "WARNING: Databricks secrets (DATABRICKS_HOST, DATABRICKS_HTTP_PATH, DATABRICKS_TOKEN) are not set. Skipping refresh."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Prepare dbt profile from GitHub Secrets
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          cp profiles.example.yml profiles.yml
+
+      - name: Ingest latest snapshots into Bronze Delta (idempotent SHA-256 check)
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          python scripts/ingest_bronze.py --dataset all
+
+      - name: Install dbt packages & verify source freshness
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          python scripts/run_dbt.py deps
+          python scripts/run_dbt.py source freshness
+
+      - name: Rebuild dbt models & run all 90 tests
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          python scripts/run_dbt.py build
+
+      - name: Re-export Gold Marts to Web Dashboard & update Databricks AI/BI Dashboard
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          python scripts/build_dashboards.py
+
+      - name: Commit & push updated dashboard data if changed
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: |
+          if git diff --quiet docs/dashboard/data/housing_marts.js; then
+            echo "No changes in exported dashboard data — skipping commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/dashboard/data/housing_marts.js sql/israel_housing_dashboard.lvdash.json
+            git commit -m "chore(data): monthly automated dashboard marts refresh [skip ci]"
+            git push
+          fi
