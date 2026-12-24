@@ -833,7 +833,21 @@
 
       // PWA Service Worker & Install Prompt
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        // updateViaCache 'none': always check the network for a new sw.js so
+        // deploys reach installed apps promptly instead of after the HTTP
+        // cache expires. When a new worker takes control, reload once so the
+        // fresh HTML is what the user sees (guard prevents reload loops,
+        // and no reload on first install when there was no controller).
+        let swReloaded = false;
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (swReloaded || !hadController) return;
+          swReloaded = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => { reg.update().catch(() => {}); })
+          .catch(() => {});
       }
 
       const installBtn = document.getElementById('installAppBtn');
