@@ -9,7 +9,7 @@
 //   HTML they ever downloaded.)
 // - Cache-first only for icons and other static assets.
 // Bump CACHE_NAME whenever this file changes so old caches are dropped.
-const CACHE_NAME = 'israel-housing-pwa-v2';
+const CACHE_NAME = 'israel-housing-pwa-v3';
 const SHELL_ASSETS = [
   './manifest.webmanifest',
   './icons/icon.svg',
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   const isNavigation = req.mode === 'navigate';
   const isHtml = url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   const isData = url.pathname.includes('/data/') &&
-    (url.pathname.endsWith('.js') || url.pathname.endsWith('.json'));
+    (url.pathname.endsWith('.js') || url.pathname.endsWith('.json') || url.pathname.endsWith('.webmanifest'));
 
   if (isNavigation || isHtml || isData) {
     event.respondWith(networkFirst(req));
